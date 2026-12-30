@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: covoiturage-api
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/covoiturage_db}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    defer-datasource-initialization: true
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  sql:
+    init:
+      mode: always
+
+  docker:
+    compose:
+      enabled: false
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    root: INFO
+    com.covoiturage: INFO
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-duration: ${JWT_ACCESS_EXPIRATION:900000}
+    refresh-token-duration: ${JWT_REFRESH_EXPIRATION:604800000}
