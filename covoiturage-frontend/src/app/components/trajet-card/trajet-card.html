@@ -1,1 +1,47 @@
-<p>trajet-card works!</p>
+<article class="trajet-card" [class.complet]="isComplet()">
+  <header class="card-header">
+    <h2>{{ trajet().villeDepart }} → {{ trajet().villeArrivee }}</h2>
+    <span class="status-badge" [class.badge-complet]="isComplet()">
+      {{ trajet().statut | statutTrajet: trajet().placesRestantes }}
+    </span>
+  </header>
+
+  <div class="card-meta">
+    <p><strong>Date :</strong> {{ trajet().dateDepart | date: 'dd/MM/yyyy' }}</p>
+    <p><strong>Heure :</strong> {{ trajet().dateDepart | date: 'HH:mm' }}</p>
+    <p>
+      <strong>Places restantes :</strong>
+      <span [class.text-danger]="isComplet()">
+        {{ trajet().placesRestantes }} / {{ trajet().placesPropose }}
+      </span>
+    </p>
+    @if (trajet().prixSegment !== null) {
+      <p><strong>Prix :</strong> {{ trajet().prixSegment }} DH</p>
+    }
+  </div>
+
+  <p class="driver">
+    <strong>Conducteur :</strong>
+    {{ trajet().conducteur.prenom }} {{ trajet().conducteur.nom }}
+    — {{ trajet().vehicule.marque }} {{ trajet().vehicule.modele }}
+  </p>
+
+  @if (trajet().pointsArret.length > 0) {
+    <ul class="etapes">
+      @for (point of trajet().pointsArret; track point.id) {
+        <li>
+          {{ point.ordre }}. {{ point.ville }} ({{ point.heureDePassage | date: 'HH:mm' }}) — {{ point.prix }} DH
+        </li>
+      }
+    </ul>
+  }
+
+  <footer class="card-footer">
+    @if (isComplet()) {
+      <span class="complet-alert">COMPLET — Plus de places disponibles</span>
+    }
+    <button type="button" [disabled]="isComplet()" (click)="onSelect()">
+      {{ isComplet() ? 'Complet' : 'Choisir ce trajet' }}
+    </button>
+  </footer>
+</article>
