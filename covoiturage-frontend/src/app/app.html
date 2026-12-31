@@ -12,16 +12,17 @@
       @for (trajet of trajets(); track trajet.id) {
         <article class="trajet-card">
           <header>
-            <h2>
-              {{ trajet.pointsArret[0]?.ville }} →
-              {{ trajet.pointsArret[trajet.pointsArret.length - 1]?.ville }}
-            </h2>
+            <h2>{{ trajet.villeDepart }} → {{ trajet.villeArrivee }}</h2>
             <span class="places">
-              {{ trajet.nombrePlacesDisponibles }} place(s) libre(s)
+              {{ trajet.placesRestantes }} / {{ trajet.placesPropose }} place(s) libre(s)
             </span>
           </header>
 
+          <p><strong>Statut :</strong> {{ trajet.statut }}</p>
           <p><strong>Départ :</strong> {{ trajet.dateDepart | date: 'dd/MM/yyyy HH:mm' }}</p>
+          @if (trajet.prixSegment !== null) {
+            <p><strong>Prix :</strong> {{ trajet.prixSegment }} DH</p>
+          }
           <p>
             <strong>Conducteur :</strong>
             {{ trajet.conducteur.prenom }} {{ trajet.conducteur.nom }}
@@ -32,18 +33,20 @@
             ({{ trajet.vehicule.immatriculation }})
           </p>
 
-          <section class="etapes">
-            <h3>Étapes</h3>
-            <ul>
-              @for (point of trajet.pointsArret; track point.id) {
-                <li>
-                  <strong>{{ point.ordre }}. {{ point.ville }}</strong> —
-                  {{ point.heureDePassage | date: 'HH:mm' }} —
-                  {{ point.prix }} DH
-                </li>
-              }
-            </ul>
-          </section>
+          @if (trajet.pointsArret.length > 0) {
+            <section class="etapes">
+              <h3>Étapes</h3>
+              <ul>
+                @for (point of trajet.pointsArret; track point.id) {
+                  <li>
+                    <strong>{{ point.ordre }}. {{ point.ville }}</strong> —
+                    {{ point.heureDePassage | date: 'HH:mm' }} —
+                    {{ point.prix }} DH
+                  </li>
+                }
+              </ul>
+            </section>
+          }
         </article>
       }
     </div>

@@ -1,32 +1,18 @@
-export interface PointArret {
-  id: number;
-  ville: string;
-  ordre: number;
-  heureDePassage: string; 
-  prix: number;
-}
+import { Conducteur } from './conducteur.model';
+import { Vehicule } from './vehicule.model';
+import { PointArret } from './point-arret.model';
 
-export interface Conducteur {
-  id: number;
-  nom: string;
-  prenom: string;
-  email: string;
-  telephone?: string;
-}
-
-export interface Vehicule {
-  id: number;
-  marque: string;
-  modele: string;
-  immatriculation: string;
-  nombrePlaces: number;
-  couleur?: string;
-}
+export type StatutTrajet = 'PLANIFIE' | 'EN_COURS' | 'TERMINE' | 'ANNULE';
 
 export interface Trajet {
   id: number;
+  villeDepart: string;
+  villeArrivee: string;
   dateDepart: string;
-  nombrePlacesDisponibles: number;
+  placesPropose: number;
+  placesRestantes: number;
+  prixSegment: number | null;
+  statut: StatutTrajet;
   conducteur: Conducteur;
   vehicule: Vehicule;
   pointsArret: PointArret[];
