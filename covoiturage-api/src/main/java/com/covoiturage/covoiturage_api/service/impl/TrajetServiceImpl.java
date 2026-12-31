@@ -258,7 +258,6 @@ public class TrajetServiceImpl implements TrajetService {
 
         trajet.setStatut(StatutTrajet.ANNULE);
 
-       
         long nbAnnulees = trajet.getReservations().stream()
                 .filter(r -> r.getStatut() == StatutReservation.CONFIRMEE)
                 .peek(r -> r.setStatut(StatutReservation.ANNULEE))
@@ -312,13 +311,21 @@ public class TrajetServiceImpl implements TrajetService {
             MDC.put(key, previousValue);
         }
     }
-    
 
+    @Transactional(readOnly = true)
+    public List<TrajetResponse> listerTousLesTrajets() {
+        return trajetRepository.findAll()
+                .stream()
+                .map(trajetMapper::toResponse)
+                .toList();
+    }
 
-    /* public Trajet trajetMontant(){
-        return trajetRepository.findAll().stream()
-        .filter(t -> t.getReservations() != null)
-        .sorted(Comparator.comparingDouble((t)-> t.).reversed())
-        .limit(1);
-    } */
+    /*
+     * public Trajet trajetMontant(){
+     * return trajetRepository.findAll().stream()
+     * .filter(t -> t.getReservations() != null)
+     * .sorted(Comparator.comparingDouble((t)-> t.).reversed())
+     * .limit(1);
+     * }
+     */
 }
