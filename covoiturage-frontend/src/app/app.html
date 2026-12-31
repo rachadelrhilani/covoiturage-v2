@@ -1,54 +1,34 @@
+<app-header [totalTrajets]="trajetsFiltres().length" />
+
 <main class="container">
-  <h1>Trajets disponibles</h1>
+  <section class="filters">
+    <input
+      type="text"
+      placeholder="Ville de départ"
+      [(ngModel)]="villeDepartFiltre"
+    />
+    <input
+      type="text"
+      placeholder="Ville d'arrivée"
+      [(ngModel)]="villeArriveeFiltre"
+    />
+    <button type="button" (click)="reinitialiserFiltres()">Réinitialiser</button>
+  </section>
 
   @if (loading()) {
-    <p>Chargement des trajets...</p>
+    <p class="info">Chargement des trajets...</p>
   } @else if (error()) {
     <p class="error">{{ error() }}</p>
-  } @else if (trajets().length === 0) {
-    <p>Aucun trajet disponible pour le moment.</p>
+  } @else if (trajetsFiltres().length === 0) {
+    <p class="empty">Aucun trajet ne correspond à votre recherche.</p>
   } @else {
-    <div class="trajets-grid">
-      @for (trajet of trajets(); track trajet.id) {
-        <article class="trajet-card">
-          <header>
-            <h2>{{ trajet.villeDepart }} → {{ trajet.villeArrivee }}</h2>
-            <span class="places">
-              {{ trajet.placesRestantes }} / {{ trajet.placesPropose }} place(s) libre(s)
-            </span>
-          </header>
-
-          <p><strong>Statut :</strong> {{ trajet.statut }}</p>
-          <p><strong>Départ :</strong> {{ trajet.dateDepart | date: 'dd/MM/yyyy HH:mm' }}</p>
-          @if (trajet.prixSegment !== null) {
-            <p><strong>Prix :</strong> {{ trajet.prixSegment }} DH</p>
-          }
-          <p>
-            <strong>Conducteur :</strong>
-            {{ trajet.conducteur.prenom }} {{ trajet.conducteur.nom }}
-          </p>
-          <p>
-            <strong>Véhicule :</strong>
-            {{ trajet.vehicule.marque }} {{ trajet.vehicule.modele }}
-            ({{ trajet.vehicule.immatriculation }})
-          </p>
-
-          @if (trajet.pointsArret.length > 0) {
-            <section class="etapes">
-              <h3>Étapes</h3>
-              <ul>
-                @for (point of trajet.pointsArret; track point.id) {
-                  <li>
-                    <strong>{{ point.ordre }}. {{ point.ville }}</strong> —
-                    {{ point.heureDePassage | date: 'HH:mm' }} —
-                    {{ point.prix }} DH
-                  </li>
-                }
-              </ul>
-            </section>
-          }
-        </article>
+    <section class="trajets-grid">
+      @for (trajet of trajetsFiltres(); track trajet.id) {
+        <app-trajet-card
+          [trajet]="trajet"
+          (selectTrajet)="onTrajetSelected($event)"
+        />
       }
-    </div>
+    </section>
   }
 </main>
