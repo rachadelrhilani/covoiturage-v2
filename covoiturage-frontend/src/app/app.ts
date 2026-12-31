@@ -4,21 +4,23 @@ import { Trajet } from './models/trajet.model';
 import { TrajetService } from './services/trajet.service';
 import { Header } from './components/header/header';
 import { TrajetCard } from './components/trajet-card/trajet-card';
+import { TrajetDetail } from './components/trajet-detail/trajet-detail';
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, Header, TrajetCard],
+  imports: [FormsModule, Header, TrajetCard, TrajetDetail],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App implements OnInit {
   private readonly trajetService = inject(TrajetService);
+  trajetSelectionne = signal<Trajet | null>(null);
 
   trajets = signal<Trajet[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
 
-  
+
   villeDepartFiltre = signal('');
   villeArriveeFiltre = signal('');
 
@@ -71,6 +73,10 @@ export class App implements OnInit {
   }
 
   onTrajetSelected(trajet: Trajet): void {
-    console.log('Trajet sélectionné :', trajet.id);
+    this.trajetSelectionne.set(trajet);
+  }
+
+  onRetourListe(): void {
+    this.trajetSelectionne.set(null);
   }
 }

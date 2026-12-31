@@ -1,34 +1,41 @@
 <app-header [totalTrajets]="trajetsFiltres().length" />
 
 <main class="container">
-  <section class="filters">
-    <input
-      type="text"
-      placeholder="Ville de départ"
-      [(ngModel)]="villeDepartFiltre"
+  @if (trajetSelectionne(); as selected) {
+    <app-trajet-detail
+      [trajet]="selected"
+      (retour)="onRetourListe()"
     />
-    <input
-      type="text"
-      placeholder="Ville d'arrivée"
-      [(ngModel)]="villeArriveeFiltre"
-    />
-    <button type="button" (click)="reinitialiserFiltres()">Réinitialiser</button>
-  </section>
-
-  @if (loading()) {
-    <p class="info">Chargement des trajets...</p>
-  } @else if (error()) {
-    <p class="error">{{ error() }}</p>
-  } @else if (trajetsFiltres().length === 0) {
-    <p class="empty">Aucun trajet ne correspond à votre recherche.</p>
   } @else {
-    <section class="trajets-grid">
-      @for (trajet of trajetsFiltres(); track trajet.id) {
-        <app-trajet-card
-          [trajet]="trajet"
-          (selectTrajet)="onTrajetSelected($event)"
-        />
-      }
+    <section class="filters">
+      <input
+        type="text"
+        placeholder="Ville de départ"
+        [(ngModel)]="villeDepartFiltre"
+      />
+      <input
+        type="text"
+        placeholder="Ville d'arrivée"
+        [(ngModel)]="villeArriveeFiltre"
+      />
+      <button type="button" (click)="reinitialiserFiltres()">Réinitialiser</button>
     </section>
+
+    @if (loading()) {
+      <p class="info">Chargement des trajets...</p>
+    } @else if (error()) {
+      <p class="error">{{ error() }}</p>
+    } @else if (trajetsFiltres().length === 0) {
+      <p class="empty">Aucun trajet ne correspond à votre recherche.</p>
+    } @else {
+      <section class="trajets-grid">
+        @for (trajet of trajetsFiltres(); track trajet.id) {
+          <app-trajet-card
+            [trajet]="trajet"
+            (selectTrajet)="onTrajetSelected($event)"
+          />
+        }
+      </section>
+    }
   }
 </main>
