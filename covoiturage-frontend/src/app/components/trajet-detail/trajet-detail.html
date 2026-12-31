@@ -1,1 +1,122 @@
-<p>trajet-detail works!</p>
+<section class="detail-container">
+  <button type="button" class="btn-back" (click)="onRetour()">
+    ← Retour à la liste
+  </button>
+
+  <article class="detail-card">
+    <header class="detail-header">
+      <div>
+        <h2>{{ trajet().villeDepart }} → {{ trajet().villeArrivee }}</h2>
+        <p class="subtitle">
+          Départ le {{ trajet().dateDepart | date: 'dd/MM/yyyy à HH:mm' }}
+        </p>
+      </div>
+      <span class="status-badge" [class.complet]="trajet().placesRestantes <= 0">
+        {{ trajet().statut | statutTrajet: trajet().placesRestantes }}
+      </span>
+    </header>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <h3>Conducteur</h3>
+        <p><strong>{{ trajet().conducteur.prenom }} {{ trajet().conducteur.nom }}</strong></p>
+        <p>{{ trajet().conducteur.email }}</p>
+        @if (trajet().conducteur.telephone) {
+          <p>{{ trajet().conducteur.telephone }}</p>
+        }
+      </div>
+
+      <div class="info-box">
+        <h3>Véhicule</h3>
+        <p><strong>{{ trajet().vehicule.marque }} {{ trajet().vehicule.modele }}</strong></p>
+        <p>Immatriculation : {{ trajet().vehicule.immatriculation }}</p>
+        <p>Places restantes : <strong>{{ trajet().placesRestantes }} / {{ trajet().placesPropose }}</strong></p>
+      </div>
+    </div>
+
+    <section class="parcours">
+      <h3>Parcours & horaires</h3>
+      @if (etapesTriees().length > 0) {
+        <ul class="timeline">
+          @for (point of etapesTriees(); track point.id) {
+            <li>
+              <span class="step-order">{{ point.ordre }}</span>
+              <span class="step-ville">{{ point.ville }}</span>
+              <span class="step-heure">{{ point.heureDePassage | date: 'HH:mm' }}</span>
+              <span class="step-prix">{{ point.prix }} DH</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>Aucune étape intermédiaire enregistrée.</p>
+      }
+    </section>
+
+    <section class="calculator">
+      <h3>Calculer votre trajet</h3>
+
+      @if (etapesTriees().length >= 2) {
+        <div class="form-row">
+          <label>
+            Ville de montée
+            <select [ngModel]="monteeId()" (ngModelChange)="monteeId.set(+$event)">
+              @for (point of etapesTriees(); track point.id) {
+                <option [value]="point.id">
+                  {{ point.ordre }}. {{ point.ville }} ({{ point.prix }} DH)
+                </option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Ville de descente
+            <select [ngModel]="descenteId()" (ngModelChange)="descenteId.set(+$event)">
+              @for (point of etapesTriees(); track point.id) {
+                <option [value]="point.id">
+                  {{ point.ordre }}. {{ point.ville }} ({{ point.prix }} DH)
+                </option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Nombre de places
+            <input
+              type="number"
+              min="1"
+              [max]="trajet().placesRestantes"
+              [ngModel]="nbPlaces()"
+              (ngModelChange)="nbPlaces.set(+$event)"
+              [disabled]="trajet().placesRestantes <= 0"
+            />
+          </label>
+        </div>
+      }
+
+      @if (erreurParcours()) {
+        <p class="alert-error">{{ erreurParcours() }}</p>
+      }
+      @if (erreurPlaces()) {
+        <p class="alert-error">{{ erreurPlaces() }}</p>
+      }
+
+      @if (prixTotal() !== null) {
+        <div class="price-summary">
+          <div>
+            <p class="formula">
+              @if (etapeMontee() && etapeDescente()) {
+                ({{ etapeDescente()!.prix }} − {{ etapeMontee()!.prix }}) × {{ nbPlaces() }} place(s)
+              } @else {
+                {{ prixUnitaire() }} DH × {{ nbPlaces() }} place(s)
+              }
+            </p>
+            <p class="total">{{ prixTotal() }} DH</p>
+          </div>
+          <button type="button" class="btn-confirm" [disabled]="!selectionValide()">
+            Confirmer la sélection
+          </button>
+        </div>
+      }
+    </section>
+  </article>
+</section>
