@@ -1,0 +1,45 @@
+<main class="container">
+  @if (trajetSelectionne(); as selected) {
+    <app-trajet-detail
+      [trajet]="selected"
+      (retour)="onRetourListe()"
+    />
+  } @else {
+    <section class="filters">
+      <input
+        type="text"
+        placeholder="Ville de départ"
+        [(ngModel)]="villeDepartFiltre"
+      />
+      <input
+        type="text"
+        placeholder="Ville d'arrivée"
+        [(ngModel)]="villeArriveeFiltre"
+      />
+      <button type="button" (click)="reinitialiserFiltres()">Réinitialiser</button>
+    </section>
+
+    @if (loading()) {
+      <div class="state-box">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Chargement des trajets...</p>
+      </div>
+    } @else if (error()) {
+      <div class="state-box error">
+        <p>{{ error() }}</p>
+        <button type="button" (click)="chargerTrajets()">Réessayer</button>
+      </div>
+    } @else if (trajetsFiltres().length === 0) {
+      <p class="empty">Aucun trajet ne correspond à votre recherche.</p>
+    } @else {
+      <section class="trajets-grid">
+        @for (trajet of trajetsFiltres(); track trajet.id) {
+          <app-trajet-card
+            [trajet]="trajet"
+            (selectTrajet)="onTrajetSelected($event)"
+          />
+        }
+      </section>
+    }
+  }
+</main>
